@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Academic Success Predictor | Interactive Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2E0854 0%, #4A1D8C 50%, #2E0854 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Main Game Card */
+        .game-container {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .prediction-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 215, 0, 0.2);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .prediction-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #6B21A5 0%, #9B59B6 100%);
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 3px solid #FFD700;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+
+        /* Form Area */
+        .form-area {
+            padding: 30px 25px;
+            background: white;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #2E0854;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .input-group label span {
+            font-size: 1.3rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            border: 2px solid #E0D4F0;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: #FBF9FF;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #9B59B6;
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.2);
+        }
+
+        .input-wrapper .unit {
+            position: absolute;
+            right: 16px;
+            color: #9B59B6;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Range Slider Styling */
+        .slider-value {
+            display: inline-block;
+            margin-left: 12px;
+            font-weight: bold;
+            color: #FFD700;
+            background: #2E0854;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-top: 8px;
+            -webkit-appearance: none;
+            background: transparent;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            background: #E0D4F0;
+            border-radius: 4px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #FFD700;
+            margin-top: -6px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            border: 2px solid #9B59B6;
+        }
+
+        /* Predict Button */
+        .predict-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #2E0854;
+            border: none;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            margin: 20px 0 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-family: inherit;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .predict-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .predict-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Result Section */
+        .result-area {
+            background: linear-gradient(135deg, #F7F3FC 0%, #EDE8F5 100%);
+            margin: 0 25px 30px 25px;
+            padding: 25px;
+            border-radius: 24px;
+            text-align: center;
+            border-left: 4px solid #FFD700;
+            border-right: 4px solid #FFD700;
+            transition: all 0.4s ease;
+        }
+
+        .result-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 12px 0;
+            padding: 8px;
+            border-radius: 40px;
+            display: inline-block;
+            padding: 8px 24px;
+        }
+
+        .result-message {
+            color: #4A1D8C;
+            font-size: 1rem;
+            margin-top: 12px;
+            line-height: 1.4;
+        }
+
+        .score-circle {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto;
+            border: 3px solid #FFD700;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .score-circle span {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2E0854;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(46, 8, 84, 0.05);
+            font-size: 0.75rem;
+            color: #6B21A5;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-area {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .form-area {
+                padding: 20px;
+            }
+            
+            .result-title {
+                font-size: 1.4rem;
+            }
+            
+            .score-circle span {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Input number spinners disabled */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="prediction-card">
+            <div class="header">
+                <h1>
+                    <span>🎓</span> 
+                    Academic Success Predictor
+                    <span>📊</span>
+                </h1>
+                <p>Will you shine like gold? Let's find out!</p>
+            </div>
+
+            <div class="form-area">
+                <div class="input-group">
+                    <label>
+                        <span>📅</span> Attendance Percentage
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="number" id="attendance" placeholder="0 to 100" value="75" min="0" max="100" step="1">
+                        <span class="unit">%</span>
+                    </div>
+                    <input type="range" id="attendanceSlider" min="0" max="100" value="75" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <span>📝</span> Assignment Marks
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="number" id="assignmentMarks" placeholder="0 to 100" value="70" min="0" max="100" step="1">
+                        <span class="unit">%</span>
+                    </div>
+                    <input type="range" id="assignmentSlider" min="0" max="100" value="70" step="1">
+                </div>
+
+                <div class="input-group">
+                    <label>
+                        <span>📊</span> Quiz Scores
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="number" id="quizScores" placeholder="0 to 100" value="65" min="0" max="100" step="1">
+                        <span class="unit">%</span>
+                    </div>
+                    <input type="range" id="quizSlider" min="0" max="100" value="65" step="1">
+                </div>
+
+                <button class="predict-btn" id="predictBtn">
+                    <span>🔮</span> Predict Success <span>✨</span>
+                </button>
+            </div>
+
+            <div id="resultContainer">
+                <!-- Dynamic result will appear here -->
+                <div class="result-area" style="opacity: 0.6;">
+                    <div class="result-icon">🎯</div>
+                    <div class="score-circle">
+                        <span>0%</span>
+                    </div>
+                    <div class="result-title" style="background: #E0D4F0; color: #2E0854;">
+                        Ready?
+                    </div>
+                    <div class="result-message">
+                        Enter your numbers and click 'Predict Success' to see your academic fate! 🚀
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                💜 Based on weighted formula: Attendance (30%) + Assignments (35%) + Quizzes (35%) 💛
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const attendanceInput = document.getElementById('attendance');
+        const attendanceSlider = document.getElementById('attendanceSlider');
+        const assignmentInput = document.getElementById('assignmentMarks');
+        const assignmentSlider = document.getElementById('assignmentSlider');
+        const quizInput = document.getElementById('quizScores');
+        const quizSlider = document.getElementById('quizSlider');
+        const predictBtn = document.getElementById('predictBtn');
+        const resultContainer = document.getElementById('resultContainer');
+
+        // Sync inputs with sliders
+        function syncInputs() {
+            // Attendance
+            attendanceInput.value = attendanceSlider.value;
+            // Assignment
+            assignmentInput.value = assignmentSlider.value;
+            // Quiz
+            quizInput.value = quizSlider.value;
+        }
+
+        // Sync sliders with number inputs
+        function syncSliders() {
+            attendanceSlider.value = attendanceInput.value;
+            assignmentSlider.value = assignmentInput.value;
+            quizSlider.value = quizInput.value;
+        }
+
+        // Add event listeners for real-time sync
+        attendanceSlider.addEventListener('input', function() {
+            attendanceInput.value = attendanceSlider.value;
+        });
+        attendanceInput.addEventListener('input', function() {
+            let val = parseFloat(attendanceInput.value);
+            if (isNaN(val)) val = 0;
+            val = Math.min(100, Math.max(0, val));
+            attendanceInput.value = val;
+            attendanceSlider.value = val;
+        });
+
+        assignmentSlider.addEventListener('input', function() {
+            assignmentInput.value = assignmentSlider.value;
+        });
+        assignmentInput.addEventListener('input', function() {
+            let val = parseFloat(assignmentInput.value);
+            if (isNaN(val)) val = 0;
+            val = Math.min(100, Math.max(0, val));
+            assignmentInput.value = val;
+            assignmentSlider.value = val;
+        });
+
+        quizSlider.addEventListener('input', function() {
+            quizInput.value = quizSlider.value;
+        });
+        quizInput.addEventListener('input', function() {
+            let val = parseFloat(quizInput.value);
+            if (isNaN(val)) val = 0;
+            val = Math.min(100, Math.max(0, val));
+            quizInput.value = val;
+            quizSlider.value = val;
+        });
+
+        // Calculate success and return category
+        function calculateSuccess(attendance, assignments, quizzes) {
+            // Weighted formula: Attendance (30%), Assignments (35%), Quizzes (35%)
+            const attendanceWeight = 0.30;
+            const assignmentWeight = 0.35;
+            const quizWeight = 0.35;
+            
+            let totalScore = (attendance * attendanceWeight) + 
+                            (assignments * assignmentWeight) + 
+                            (quizzes * quizWeight);
+            
+            // Determine category based on totalScore
+            let category = '';
+            let emoji = '';
+            let message = '';
+            let bgColor = '';
+            let textColor = '';
+            
+            if (totalScore >= 80) {
+                category = 'Distinction 🏆';
+                emoji = '🌟🎉✨';
+                message = 'Outstanding performance! You are an academic superstar! Keep aiming for excellence! 💜💛';
+                bgColor = 'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)';
+                textColor = '#2E0854';
+            } 
+            else if (totalScore >= 60) {
+                category = 'Safe Zone ✅';
+                emoji = '📚🎯💪';
+                message = 'Good job! You\'re on the right track. A little more effort and you\'ll reach Distinction! Stay consistent! 📈';
+                bgColor = '#9B59B6';
+                textColor = 'white';
+            } 
+            else if (totalScore >= 40) {
+                category = 'Needs Improvement ⚠️';
+                emoji = '🔄📖🤔';
+                message = 'Don\'t worry! There\'s room to grow. Focus on increasing attendance, completing assignments, and practicing quizzes. You can do it! 💪';
+                bgColor = '#E67E22';
+                textColor = 'white';
+            }
+            else {
+                category = 'At Risk 🚨';
+                emoji = '⚠️😰📉';
+                message = 'Urgent attention needed! Consider creating a study plan, attending extra help sessions, and catching up on missed work. Every step forward counts! 🌱';
+                bgColor = '#C0392B';
+                textColor = 'white';
+            }
+            
+            return {
+                score: totalScore,
+                category: category,
+                emoji: emoji,
+                message: message,
+                bgColor: bgColor,
+                textColor: textColor
+            };
+        }
+
+        // Display result with animation
+        function displayResult(result) {
+            const scorePercent = result.score.toFixed(1);
+            
+            // Create dynamic result HTML
+            const resultHTML = `
+                <div class="result-area" style="animation: fadeInUp 0.5s ease-out;">
+                    <div class="result-icon">${result.emoji}</div>
+                    <div class="score-circle">
+                        <span>${scorePercent}%</span>
+                    </div>
+                    <div class="result-title" style="background: ${result.bgColor}; color: ${result.textColor};">
+                        ${result.category}
+                    </div>
+                    <div class="result-message">
+                        ${result.message}
+                    </div>
+                </div>
+            `;
+            
+            resultContainer.innerHTML = resultHTML;
+            
+            // Add extra confetti-like effect for Distinction (just for fun)
+            if (result.score >= 80) {
+                createCelebrationEffect();
+            }
+        }
+        
+        // Fun little celebration effect for Distinction
+        function createCelebrationEffect() {
+            const colors = ['#FFD700', '#9B59B6', '#FFA500', '#E74C3C', '#2ECC71'];
+            for(let i = 0; i < 30; i++) {
+                const dot = document.createElement('div');
+                dot.style.position = 'fixed';
+                dot.style.width = '8px';
+                dot.style.height = '8px';
+                dot.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                dot.style.borderRadius = '50%';
+                dot.style.left = Math.random() * window.innerWidth + 'px';
+                dot.style.top = '-10px';
+                dot.style.pointerEvents = 'none';
+                dot.style.zIndex = '9999';
+                dot.style.animation = `fall ${Math.random() * 2 + 1}s linear forwards`;
+                document.body.appendChild(dot);
+                
+                setTimeout(() => {
+                    dot.remove();
+                }, 2000);
+            }
+        }
+
+        // Add keyframe animation for falling dots
+        const styleSheet = document.createElement("style");
+        styleSheet.textContent = `
+            @keyframes fall {
+                0% {
+                    transform: translateY(0) rotate(0deg);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
+        // Main prediction function
+        function predictSuccess() {
+            // Get values and ensure they're numbers
+            let attendance = parseFloat(attendanceInput.value);
+            let assignments = parseFloat(assignmentInput.value);
+            let quizzes = parseFloat(quizInput.value);
+            
+            // Validate inputs
+            if (isNaN(attendance)) attendance = 0;
+            if (isNaN(assignments)) assignments = 0;
+            if (isNaN(quizzes)) quizzes = 0;
+            
+            // Clamp values between 0-100
+            attendance = Math.min(100, Math.max(0, attendance));
+            assignments = Math.min(100, Math.max(0, assignments));
+            quizzes = Math.min(100, Math.max(0, quizzes));
+            
+            // Sync back clamped values
+            attendanceInput.value = attendance;
+            assignmentInput.value = assignments;
+            quizInput.value = quizzes;
+            syncSliders();
+            
+            // Calculate result
+            const result = calculateSuccess(attendance, assignments, quizzes);
+            
+            // Display result
+            displayResult(result);
+            
+            // Vibration for mobile (optional, harmless)
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(100);
+            }
+        }
+        
+        // Add event listener to button
+        predictBtn.addEventListener('click', predictSuccess);
+        
+        // Initial sync to make sure inputs match sliders on load
+        syncInputs();
+        
+        // Also allow Enter key to trigger prediction
+        const inputs = [attendanceInput, assignmentInput, quizInput];
+        inputs.forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    predictSuccess();
+                }
+            });
+        });
+        
+        // Auto-run on page load to show a default prediction
+        window.addEventListener('load', () => {
+            // Show initial prediction
+            setTimeout(() => {
+                predictSuccess();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
